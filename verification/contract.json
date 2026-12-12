@@ -1,0 +1,8 @@
+{
+  "scope": "按 Unicode 16 East Asian Width 计算单码点终端宽度，组合符为零。未合并 emoji 序列。",
+  "domain": "全部 ASCII 控制符和可打印字符。",
+  "mutant": [
+    "    if cp < 32 || cp == 127 || (cp >= 128 && cp < 160) || cp > 1114111 || (cp >= 55296 && cp <= 57343) { return -1; }",
+    "    if cp < 31 || cp == 127 || (cp >= 128 && cp < 160) || cp > 1114111 || (cp >= 55296 && cp <= 57343) { return -1; }"
+  ]
+}
