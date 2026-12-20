@@ -1,6 +1,6 @@
 # 有限域契约验证
 
-- 实现提交 `52d8d44b1c190e84bb75a36fd36ab50581c06a50`，工具 `k v0.2.2-1-gad64ed9-dirty (runtime 2f7840622c2e)`
+- 实现提交 `8676ff76d7fc4827a7345762e6d6ec9b81a32491`，工具 `k v0.8.5 (runtime 05df1a2ae2ee)`
 - [端到端程序](../tests/e2e.k) 通过。验证范围为按 Unicode 16 East Asian Width 计算单码点终端宽度，组合符为零。未合并 emoji 序列。
 - [独立判据及枚举](model.k) 生成 128 个观察值，期望为真的有 95 个，为假的有 33 个。
 - 输入边界为全部 ASCII 控制符和可打印字符。
