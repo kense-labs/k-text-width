@@ -4,8 +4,16 @@ import std;
 import .internal.data;
 
 struct Decoder { seen: i64 = 0, start: i64 = 0, left: i64 = 0, low: u8 = 128, high: u8 = 191, failed: bool = false }
-fn offset(d: Decoder&) -> i64 { return if d.failed || d.left > 0 { d.start } else { d.seen }; }
-fn feed(d: Decoder&, s: const u8[:]) -> bool {
+simd fn ascii_printable_all(s: const u8[:]) -> bool {
+    var bad: u8 = 0;
+    for i in s.len {
+        let c = s[i];
+        bad |= if c < 32 || c >= 127 { 1 } else { 0 };
+    }
+    return bad == 0;
+}
+inline fn offset(d: Decoder&) -> i64 { return if d.failed || d.left > 0 { d.start } else { d.seen }; }
+inline fn feed(d: Decoder&, s: const u8[:]) -> bool {
     if d.failed { return false; }
     for c in s {
         if d.left == 0 {
@@ -23,20 +31,22 @@ fn feed(d: Decoder&, s: const u8[:]) -> bool {
     }
     return true;
 }
-fn finish(d: Decoder&) -> bool { if d.left != 0 { d.failed = true; } return !d.failed; }
-fn valid(s: const u8[:]) -> bool { var d = Decoder { .. }; return feed(d, s) && finish(d); }
+inline fn finish(d: Decoder&) -> bool { if d.left != 0 { d.failed = true; } return !d.failed; }
+inline fn valid(s: const u8[:]) -> bool { var d = Decoder { .. }; return feed(d, s) && finish(d); }
 
-fn invalid_offset(s: const u8[:]) -> i64 {
+inline fn invalid_offset(s: const u8[:]) -> i64 {
     var d = Decoder { .. }; if feed(d, s) && finish(d) { return -1; } return offset(d);
 }
 
-fn cell_width(cp: i64) -> i64 {
+inline fn cell_width(cp: i64) -> i64 {
+    if cp >= 32 && cp < 127 { return 1; }
     if cp < 32 || cp == 127 || (cp >= 128 && cp < 160) || cp > 1114111 || (cp >= 55296 && cp <= 57343) { return -1; }
     let cat = data::category(cp);
     if cat == 22 || cat == 23 || cat == 17 { return 0; }
     return 1 + data::wide(cp);
 }
-fn columns(s: const u8[:]) -> i64 {
+inline fn columns(s: const u8[:]) -> i64 {
+    if s.len >= 16 && ascii_printable_all(s) { return s.len; }
     if !valid(s) { return -1; } var n = 0; each_utf8(s) { cp => let w = cell_width(cp); if w < 0 { n = -1; } else if n >= 0 { n += w; } }
     return n;
 }
